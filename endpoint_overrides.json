@@ -198,6 +198,9 @@
     "records": false
   },
   "standard GET /api/public/v2.0/models": {
+    "title": "Read queries of all Models",
+    "consequence": "Your agent sees every query as it is written. If one holds a password, key or token, your agent sees that too.",
+    "approval": "always",
     "records": false
   },
   "standard POST /api/public/v2.0/models": {
@@ -206,6 +209,9 @@
     "records": false
   },
   "standard GET /api/public/v2.0/models/{id}": {
+    "title": "Read query of Model",
+    "consequence": "Your agent sees the query as it is written. If it holds a password, key or token, your agent sees that too.",
+    "approval": "always",
     "records": false
   },
   "standard PUT /api/public/v2.0/models/{id}": {
@@ -246,7 +252,9 @@
     "title": "Create Standard Pipeline",
     "description": "json_parsing_strategy is required: without it Hevo returns a 500 with no message.",
     "approval": "never",
-    "body_required": ["json_parsing_strategy"],
+    "body_required": [
+      "json_parsing_strategy"
+    ],
     "records": false
   },
   "standard GET /api/public/v2.0/pipelines/{id}": {
@@ -382,6 +390,9 @@
     "records": false
   },
   "standard GET /api/public/v2.0/pipelines/{id}/transformations": {
+    "title": "Read transformation code of Standard Pipeline",
+    "consequence": "Your agent sees the code as it is written. If it holds a password, key or token, your agent sees that too.",
+    "approval": "always",
     "records": false
   },
   "standard PUT /api/public/v2.0/pipelines/{id}/transformations": {

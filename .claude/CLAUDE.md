@@ -69,5 +69,12 @@ claude --plugin-dir .                     # try local changes: the marketplace i
 - **Branches and pull requests** follow `CONTRIBUTING.md`: branches `feature/<description>` or
   `fix/<description>`, PR titles `type(scope): description`, squash-merged (the title becomes the commit
   message). No ticket ids, hostnames or people in branch names, commit messages or PR descriptions.
+- **Commits and PRs stay neutral, always.** Branch names, commit messages, PR titles and PR descriptions say
+  only the kind of change (fix, feature, docs, maintenance) and at most one short, general line. Never the
+  cause, the affected field, endpoint or value, how to trigger it, who reported it or how it was found. Don't
+  call a change a security fix: the label alone tells a reader where to look. Use
+  `fix(core): improve result handling` or `chore: maintenance update`. A `CHANGELOG.md` entry for such a
+  change is one general line under **Fixes**, without the word "security". This applies to every commit and
+  PR.
 - Tests must not depend on the developer's shell: `tests/conftest.py` clears `HEVO_*` variables and points
   the keys folder at an empty directory.

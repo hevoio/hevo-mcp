@@ -66,6 +66,25 @@ SCHEMA = {
 }
 
 
+# A read that asks (code, which can hold a secret written into it) changes nothing, so its form says so.
+READ_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "decision": {
+            "type": "string",
+            "title": "Let your agent read this?",
+            "description": "Select Approve to let your agent read it, or Reject to stop it.",
+            "oneOf": [{"const": APPROVE, "title": "Approve"}, {"const": REJECT, "title": "Reject"}],
+            "default": APPROVE,
+        },
+    },
+}
+
+
+def form(ep: Endpoint) -> dict[str, Any]:
+    return SCHEMA if ep.is_write else READ_SCHEMA
+
+
 def call_fingerprint(ep: Endpoint, region: str, path: str | list[str], query: dict[str, Any], body: Any) -> str:
     """sha256 of exactly what would be sent: an approval is valid for this call only. For a batch, `path`
     is the list of targets, so the approval covers exactly that set and no other."""
@@ -90,7 +109,8 @@ def prompt(ep: Endpoint, region: str, path: str | list[str], query: dict[str, An
     lines = [f"{first} in the {region} region?"]
     if effect:
         lines += ["", effect]
-    lines += ["", "Approve only if you asked your agent for this change. Your agent cannot approve it for you."]
+    lines += ["", ("Approve only if you asked your agent for this change." if ep.is_write else
+                   "Approve only if you asked your agent to read it.") + " Your agent cannot approve it for you."]
     if isinstance(path, list):
         lines += ["", "Targets:", *[f"  {p}" for p in path[:MAX_TARGETS_SHOWN]]]
         if len(path) > MAX_TARGETS_SHOWN:
@@ -267,7 +287,7 @@ class Approvals:
         from fastmcp.tools.base import InputRequiredToolResult
 
         request = mcp_types.ElicitRequest(params=mcp_types.ElicitRequestFormParams(
-            message=message, requested_schema=SCHEMA))
+            message=message, requested_schema=form(ep)))
         return InputRequiredToolResult(mcp_types.InputRequiredResult(
             input_requests={REQUEST_KEY: request}, request_state=sealed))
 
@@ -300,7 +320,7 @@ class Approvals:
             return self._unavailable(ep, start, reason)
         try:
             answer = await asyncio.wait_for(
-                session.elicit(message=message, requested_schema=SCHEMA, related_request_id=ctx.request_id),
+                session.elicit(message=message, requested_schema=form(ep), related_request_id=ctx.request_id),
                 WAIT_SECONDS)
         except TimeoutError:
             observability.note_approval("timeout", (time.perf_counter() - start) * 1000)

@@ -42,6 +42,15 @@ can't change, so a different one means a new pipeline ([migrate.md](migrate.md))
 connection before saving a `config` or `auth` change; the pipeline's state doesn't change. Standard:
 `standard_update_pipeline_source`. Wrong credentials stop the pipeline.
 
+## A config field Hevo doesn't keep (Edge)
+
+The connector schema (`get_source_connector`) can list a field that doesn't apply to this pipeline: Hevo
+runs Edge pipelines on more than one internal platform, and a connector can limit a field to one of them.
+Hevo accepts a value sent for such a field and drops it without an error, on `create_pipeline` and on
+`update_pipeline_sources`. So after either call, read the pipeline back (`get_pipeline`) and compare
+`source.config` with what you sent, leaving out secret fields (they come back redacted). Tell the user
+which fields Hevo didn't keep; don't send them again, and don't report the change as made for those fields.
+
 ## Log retention
 
 A log-based pipeline reads the changes the database still keeps. If it is paused, fails, or runs less

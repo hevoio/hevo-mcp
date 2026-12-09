@@ -36,8 +36,15 @@ The plugin marketplaces install a release tag (`ref` in `.claude-plugin/marketpl
 ## Pull requests
 
 - Name branches `feature/<description>` or `fix/<description>`.
-- Write PR titles as `type(scope): description`, for example `fix(secrets): trim whitespace around a file's
-  value`. PRs are squash-merged, so the title becomes the commit message.
+- Write PR titles as `type(scope): description`, for example `fix(secrets): improve file handling`. PRs are
+  squash-merged, so the title becomes the commit message.
+- **Keep branch names, commit messages, PR titles and PR descriptions neutral.** This repository is public,
+  and a change can be read before users have upgraded. Say only what kind of change it is (a fix, a feature,
+  docs, maintenance) with at most one short, general line. Never describe what was wrong, how it could be
+  triggered, which field, endpoint or value was affected, who reported it, or how it was found. Don't label
+  a change as a security fix either: the label alone tells a reader where to look. Write
+  `fix(core): improve result handling` or `chore: maintenance update`. A `CHANGELOG.md` entry for such a
+  change is one general line under **Fixes**, without the word "security".
 - Run `uv run pytest -q`, `uvx ruff check .` and `uv run python build_manifest.py --check` before opening
   a PR. CI runs the same, plus a secret scan, a dependency audit and an install of the built package.
 - Don't put keys, hostnames other than Hevo's public regions, or personal details in code, tests, commit

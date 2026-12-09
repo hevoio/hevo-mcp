@@ -100,8 +100,8 @@ file (`claude_desktop_config.json`, `~/.cursor/mcp.json`, …):
   "mcpServers": {
     "hevo": {
       "command": "uvx",
-      "args": ["--from", "hevo-mcp==1.0.1",
-               "-c", "https://raw.githubusercontent.com/hevoio/hevo-mcp/v1.0.1/constraints.txt",
+      "args": ["--from", "hevo-mcp==1.0.2",
+               "-c", "https://raw.githubusercontent.com/hevoio/hevo-mcp/v1.0.2/constraints.txt",
                "--python", "3.12", "hevo-mcp"]
     }
   }
@@ -117,8 +117,8 @@ file (`claude_desktop_config.json`, `~/.cursor/mcp.json`, …):
   ```toml
   [mcp_servers.hevo]
   command = "uvx"
-  args = ["--from", "hevo-mcp==1.0.1",
-          "-c", "https://raw.githubusercontent.com/hevoio/hevo-mcp/v1.0.1/constraints.txt",
+  args = ["--from", "hevo-mcp==1.0.2",
+          "-c", "https://raw.githubusercontent.com/hevoio/hevo-mcp/v1.0.2/constraints.txt",
           "--python", "3.12", "hevo-mcp"]
   ```
 
@@ -126,7 +126,7 @@ file (`claude_desktop_config.json`, `~/.cursor/mcp.json`, …):
 
   ```sh
   claude mcp add -s user hevo \
-    -- uvx --from hevo-mcp==1.0.1 -c https://raw.githubusercontent.com/hevoio/hevo-mcp/v1.0.1/constraints.txt --python 3.12 hevo-mcp
+    -- uvx --from hevo-mcp==1.0.2 -c https://raw.githubusercontent.com/hevoio/hevo-mcp/v1.0.2/constraints.txt --python 3.12 hevo-mcp
   ```
 
 `-c` installs exactly the dependency versions this release was tested with. Keep `--python 3.12`: without
@@ -180,11 +180,12 @@ Technical details: DELETE /api/v2/pipelines/352 (delete_pipeline)
 
 | Needs approval | Doesn't |
 | --- | --- |
-| Every delete | Reads |
+| Every delete | Reads, apart from code |
 | Configuration changes (Destinations, Sources, pipeline settings, objects, mappings, transformations, Models) | Creating a pipeline, Destination or Model, unless it uses a secret file |
 | Cancel, disable, pause, skip, resync, restart, reset | |
 | Runs that load data and count toward your Events quota (run now, sync now, load now) | |
 | Enabling an Edge pipeline, resuming an object, and changes to team users and OAuth accounts | |
+| Reading code: a pipeline's transformation code, or a Model's query. Your agent sees it as written | |
 
 A bulk action, such as "pause these 40 objects", gets one prompt that lists every target.
 

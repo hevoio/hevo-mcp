@@ -3,6 +3,21 @@
 All notable changes to the Hevo MCP server. The version is the one in `pyproject.toml` and in every
 plugin manifest; a `v<version>` tag publishes that version to GitHub and PyPI.
 
+## 1.0.2
+
+**New**
+
+- Reading transformation code or a Model's query asks the user first, in their MCP client
+  (`standard_get_transformation_code`, `standard_get_model`, `standard_get_models`). The code is returned
+  as written, and only after the user approves.
+- The skill tells the agent to read an Edge pipeline back after creating it or changing its Source, and to
+  report any config field Hevo didn't keep. Hevo drops, without an error, a value sent for a field that
+  doesn't apply to the pipeline.
+
+**Fixes**
+
+- Improved how results are prepared before they are returned. Upgrading is recommended.
+
 ## 1.0.1
 
 **Fixes**
