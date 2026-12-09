@@ -105,7 +105,8 @@ Operate Hevo data pipelines through Hevo's public REST APIs, with the caller's o
 - Write and delete tools act with the caller's own Hevo permissions. Endpoints marked DESTRUCTIVE lose or
   re-ingest data; `consequence` says what happens.
 - Approval: deletes, configuration changes, destructive actions (cancel, disable, pause, skip, resync,
-  restart, reset) and runs that ingest or load data (run now, sync now, load now) (`needs_approval` in
+  restart, reset), runs that ingest or load data (run now, sync now, load now) and reads that return code
+  (transformation code, Model queries: it can hold a secret written into it) (`needs_approval` in
   list_endpoints) are shown to the user by the server, in their MCP client, with the
   exact request; nothing reaches Hevo until they approve. Only the user can answer it. Before such a call,
   say in one line what you are about to change and why, then make the call. APPROVAL_DECLINED: they said

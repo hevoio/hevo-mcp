@@ -91,6 +91,10 @@ MCP client, with the exact request, and nothing reaches Hevo until they approve 
 secret reference asks too. Only the user can answer that prompt; no scope or setting skips it.
 
 1. **Reads:** run them freely.
+   Three reads ask the user first, because they return code that can hold a password or key written into
+   it: `standard_get_transformation_code`, `standard_get_model` and `standard_get_models`. Say in one
+   line why you need the code before you call one, and don't call `standard_get_models` just to count or
+   list Models when another read answers the question.
 2. **Calls that need approval:** say in one line what you are about to change and why (product, region,
    names and ids), then make the call; the user approves or declines in the prompt. Don't also ask them in the
    chat. `APPROVAL_DECLINED` means no: don't retry, and don't look for another endpoint that does the
@@ -349,7 +353,8 @@ Hevo's docs don't describe the values, so copy it from an existing pipeline of t
 (`standard_get_pipeline`) or ask the user. The body also takes `status: "PAUSED"` (start paused),
 `object_configurations[].config` (query modes at creation, so the pipeline doesn't start on Full Load),
 `destination_table_prefix` and `auto_mapping`; success is 201 with the pipeline, and a webhook Source's
-`webhook_url` is a secret: don't repeat it.
+`webhook_url` is a secret, so it comes back with only its address: the user copies the full URL from the
+pipeline's page in Hevo.
 
 **Summarize your Hevo account** (read-only): Edge: `list_pipelines` and `list_destinations` with
 `fetch_all: true`; count pipelines by Source type (`source.type`), `state` and, for the ones you read

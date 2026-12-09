@@ -344,7 +344,8 @@ def build_endpoints(product: str, spec: dict[str, Any], overrides: dict[str, dic
 
 def approval_of(key: str, action: str, override: str | None) -> str:
     """Writes need the user's approval unless an override says otherwise, so a new write endpoint from a spec
-    is asked about until someone decides it needn't be. Deletes are always approved; reads never are."""
+    is asked about until someone decides it needn't be. A delete always asks the user, and no override can
+    turn that off. A read asks only when an override says so (it returns code)."""
     if action == "delete":
         if override not in (None, "always"):
             raise SystemExit(f"endpoint_overrides.json: {key!r}: a delete always needs approval")

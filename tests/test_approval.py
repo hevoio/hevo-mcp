@@ -40,10 +40,13 @@ class User:
         return self.answer
 
 
+READS_THAT_ASK = {"standard_get_transformation_code", "standard_get_model", "standard_get_models"}
+
+
 def test_the_manifest_carries_the_agreed_approval_policy():
     for ep in ENDPOINTS:
         if ep.action == "read":
-            assert ep.approval == "never", ep.name
+            assert ep.approval == ("always" if ep.name in READS_THAT_ASK else "never"), ep.name
         elif ep.action == "delete":
             assert ep.approval == "always", ep.name
         elif ep.name in NO_APPROVAL:
@@ -367,3 +370,33 @@ def test_the_secrets_line_names_a_string_host_never_a_flag():
                                                                      "database_password": "$secret_file:rs"}}
     assert prompt(ep, "us", path, {}, no_host).splitlines()[-1].endswith(
         "to connect to the Source or Destination in this request.")
+
+
+def test_a_read_that_asks_is_worded_as_a_read():
+    ep = BY_NAME["standard_get_transformation_code"]
+    text = approval.prompt(ep, "us", "/api/public/v2.0/pipelines/7/transformations", {}, None)
+    assert text.splitlines()[0] == "Read transformation code of Standard Pipeline 7 in the us region?"
+    assert "asked your agent to read it" in text and "for this change" not in text
+    assert approval.form(ep) is approval.READ_SCHEMA and approval.form(BY_NAME["update_pipeline"]) is approval.SCHEMA
+    assert not BY_NAME["standard_get_pipeline"].needs_approval(None) and ep.needs_approval(None)
+
+
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize("answer, reaches", [({"decision": "approve"}, True), ({"decision": "reject"}, False)])
+def test_a_read_that_asks_reaches_hevo_only_when_approved(env, mode, answer, reaches):
+    path = "/api/public/v2.0/pipelines/7/transformations"
+    fake = FakeHevo({("GET", path): {"script": "def transform(event):\n    return event\n"}})
+    user = User(answer)
+
+    async def go():
+        async with Client(server(fake), mode=mode, elicitation_handler=user) as c:
+            return await call(c, "standard_pipelines_read", "standard_get_transformation_code", region="us",
+                              path_params={"id": 7})
+
+    result = run(go())
+    [shown] = user.prompts
+    assert shown.splitlines()[0] == "Read transformation code of Standard Pipeline 7 in the us region?"
+    if reaches:
+        assert result["script"].startswith("def transform") and len(fake.calls) == 1
+    else:
+        assert result["error"] == "APPROVAL_DECLINED" and fake.calls == []
